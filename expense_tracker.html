@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Daily Expense Tracker</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .expense { margin: 10px 0; padding: 10px; border: 1px solid #ccc; }
+        form { margin-bottom: 20px; }
+        input, select, button { margin: 5px; padding: 8px; }
+        #total { font-weight: bold; color: green; }
+        #budgetWarning { color: red; display: none; }
+    </style>
+</head>
+<body>
+    <h1>Smart Expense Tracker Website</h1>
+    <p>Track your daily expenses and monthly bills with due date notifications!</p>
+
+    <div>
+        <label>Monthly Budget: $<input type="number" id="budget" placeholder="Set budget"></label>
+        <button id="setBudget">Set Budget</button>
+    </div>
+
+    <h2>Add Expense</h2>
+    <form id="expenseForm">
+        <input type="number" id="amount" placeholder="Amount" required>
+        <select id="category">
+            <option value="Shopping">Shopping</option>
+            <option value="Newspaper">Newspaper</option>
+            <option value="Lightbill">Lightbill</option>
+            <option value="EMI">EMI</option>
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Other">Other</option>
+        </select>
+        <input type="date" id="date" required>
+        <label><input type="checkbox" id="isBill"> Is this a monthly bill?</label>
+        <input type="date" id="dueDate" placeholder="Due Date (for bills)">
+        <button type="submit">Add</button>
+    </form>
+
+    <h2>Expenses</h2>
+    <div id="expenses"></div>
+
+    <h2>Monthly Bills</h2>
+    <div id="bills"></div>
+
+    <h2>Summary</h2>
+    <p>Total Spent: $<span id="total">0</span></p>
+    <p id="budgetWarning">Warning: You have exceeded your budget!</p>
+
+    <script>
+        let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+        let budget = parseFloat(localStorage.getItem('budget')) || 0;
+        const expenseForm = document.getElementById('expenseForm');
+        const expensesDiv = document.getElementById('expenses');
+        const totalSpan = document.getElementById('total');
+        const budgetInput = document.getElementById('budget');
+        const setBudgetBtn = document.getElementById('setBudget');
+        const budgetWarning = document.getElementById('budgetWarning');
+
+        budgetInput.value = budget;
+
+        function renderExpenses() {
+            expensesDiv.innerHTML = '';
+            let total = 0;
+            expenses.forEach((expense, index) => {
+                const div = document.createElement('div');
+                div.className = 'expense';
+                div.innerHTML = `<strong>$${expense.amount}</strong> - ${expense.category} on ${expense.date}`;
+                expensesDiv.appendChild(div);
+                total += parseFloat(expense.amount);
+            });
+            totalSpan.textContent = total.toFixed(2);
+            if (budget > 0 && total > budget) {
+                budgetWarning.style.display = 'block';
+            } else {
+                budgetWarning.style.display = 'none';
+            }
+        }
+
+        function saveExpenses() {
+            localStorage.setItem('expenses', JSON.stringify(expenses));
+        }
+
+        function saveBudget() {
+            localStorage.setItem('budget', budget);
+        }
+
+        expenseForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const amount = document.getElementById('amount').value;
+            const category = document.getElementById('category').value;
+            const date = document.getElementById('date').value;
+            expenses.push({ amount, category, date });
+            saveExpenses();
+            renderExpenses();
+            expenseForm.reset();
+        });
+
+        setBudgetBtn.addEventListener('click', () => {
+            budget = parseFloat(budgetInput.value) || 0;
+            saveBudget();
+            renderExpenses();
+        });
+
+        // Initialize
+        renderExpenses();
+    </script>
+</body>
+</html>
